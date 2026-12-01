@@ -27,5 +27,12 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      # The Maven-distributed Kotlin/Native bundle sometimes fails to unpack on hosted runners;
+      # the classic download into ~/.konan is reliable and cacheable.
       - name: Shared tests on iOS simulator and framework link
-        run: ./gradlew iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64
+        run: ./gradlew iosSimulatorArm64Test :shared:linkDebugFrameworkIosSimulatorArm64 -Pkotlin.native.distribution.downloadFromMaven=false
